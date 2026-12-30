@@ -152,6 +152,8 @@ class MasterItemsController extends Controller
 
         $data_search = MasterItem::query();
 
+        if (!empty($nama)) $data_search = $data_search->where('nama', 'LIKE', '%' . $nama . '%');
+        if (!empty($kategori)) $data_search = $data_search->where('jenis', $kategori);
 
         $data_search = $data_search->select('kode', 'nama')->get();
 

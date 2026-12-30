@@ -33,7 +33,10 @@
             dataType: 'json',
             tryCount: 0,
             retryLimit: 3,
-            data: 'nama=' + filter_nama + '&kategori=' + $('#filter-kategori').val(),
+            data: {
+                nama: filter_nama,
+                kategori: kategori
+            },
             success: function(results) {
                 var data = results.data
 
