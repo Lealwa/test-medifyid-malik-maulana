@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MasterItemsController extends Controller
 {
@@ -14,23 +15,27 @@ class MasterItemsController extends Controller
 
     public function search(Request $request)
     {
+
         $kode = $request->kode;
         $nama = $request->nama;
         $hargamin = $request->hargamin;
         $hargamax = $request->hargamax;
+        $kategori = $request->kategori;
+
 
         $data_search = MasterItem::query();
 
         if (!empty($kode)) $data_search = $data_search->where('kode', $kode);
         if (!empty($nama)) $data_search = $data_search->where('nama', 'LIKE', '%' . $nama . '%');
-        if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin)->where('harga_beli', '<=', $hargamax);
+        if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin);
+        if (!empty($hargamax)) $data_search = $data_search->where('harga_beli', '<=', $hargamax);
+        if (!empty($kategori)) $data_search = $data_search->where('jenis', 'LIKE', $kategori);
 
         $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
 
-
         return json_encode([
             'status' => 200,
-            'data' => $data_search
+            'data' => $data_search,
         ]);
     }
 
@@ -71,6 +76,20 @@ class MasterItemsController extends Controller
         $data_item->kode = $kode;
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
+
+        $ekstensi_foto = array('jpg', 'jpeg', 'png');
+        $name_foto = $request->nama . "_" . $request->foto;
+
+        $data_item->foto = $name_foto;
+
+        $folder = "./uploads/".$name_foto;
+
+        if(move_uploaded_file($name_foto, $folder)){
+            http_response_code(200);
+        } else{
+            http_response_code(400);
+        }
+
         $data_item->save();
 
         return redirect('master-items');
@@ -111,5 +130,65 @@ class MasterItemsController extends Controller
         $array = ['Obat','Alkes','Matkes','Umum','ATK'];
         $random = rand(0,4);
         return $array[$random];
+    }
+
+    public function printView()
+    {
+        $data = MasterItem::select('kode', 'nama')->get();
+        return view('master_items.index.print', compact('data'));
+    }
+
+    public function kategoriView()
+    {
+        return view('master_items.kategori.index');
+    }
+
+    public function kategoriSearch(Request $request)
+    {
+
+        $nama = $request->nama;
+        $kategori = $request->kategori;
+
+
+        $data_search = MasterItem::query();
+
+
+        $data_search = $data_search->select('kode', 'nama')->get();
+
+        return json_encode([
+            'status' => 200,
+            'data' => $data_search,
+        ]);
+    }
+
+    public function cetakExcel()
+    {
+        $data = MasterItem::select('kode', 'jenis', 'nama', 'supplier', 'laba', 'harga_beli')->get();
+
+        $headers = [
+            'Content-Type' => 'application/vnd.ms-excel',
+            'Content-Disposition' => 'attachment; filename="master_items.csv"',
+        ];
+
+        $callable = function() use ($data) {
+            $output = fopen('php://output', 'w');
+            fputcsv($output, ['No', 'Kode', 'Jenis', 'Nama', 'Supplier', 'Laba', 'Harga Beli']);
+
+            foreach ($data as $index => $item) {
+                fputcsv($output, [
+                    $index + 1,
+                    $item->kode,
+                    $item->jenis,
+                    $item->nama,
+                    $item->supplier,
+                    $item->laba,
+                    $item->harga_beli,
+                ]);
+            }
+
+            fclose($output);
+        };
+
+        return response()->stream($callable, 200, $headers);
     }
 }

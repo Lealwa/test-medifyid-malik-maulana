@@ -31,3 +31,10 @@ Route::get('/master-items/delete/{id}', [App\Http\Controllers\MasterItemsControl
 
 
 Route::get('/master-items/update-random-data', [App\Http\Controllers\MasterItemsController::class, 'updateRandomData']);
+
+Route::get('/master-items/print', [App\Http\Controllers\MasterItemsController::class, 'printView']);
+
+Route::get('/master-items/kategori/view', [App\Http\Controllers\MasterItemsController::class, 'kategoriView']);
+Route::get('/master-items/kategori/search', [App\Http\Controllers\MasterItemsController::class, 'kategoriSearch']);
+
+Route::get('master-items/cetak-excel', [App\Http\Controllers\MasterItemsController::class, 'cetakExcel']);

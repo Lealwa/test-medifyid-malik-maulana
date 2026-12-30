@@ -22,6 +22,12 @@
         <input type="number" class="form-control" name="laba" required  value="{{$item->laba ?? ''}}">
     </div>
 
+    <div class="form-foto">
+        <label>Foto</label>
+        <input type="file" name="foto" required="required">
+        
+    </div>
+
     @php $selected = $item->supplier ?? ''; @endphp
     <div class="form-group">
         <label>Supplier</label>

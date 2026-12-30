@@ -28,6 +28,7 @@
         var filter_nama = $('#filter-nama').val()
         var filter_harga_min = $('#filter-harga-min').val()
         var filter_harga_max = $('#filter-harga-max').val()
+        var kategori = $('#filter-kategori').val()
         dataTableObj.clear().draw();
 
         $.ajax({
@@ -35,9 +36,12 @@
             dataType: 'json',
             tryCount: 0,
             retryLimit: 3,
-            data: 'kode=' + filter_kode + '&nama=' + filter_nama + '&hargamin=' + filter_harga_min + '&hargamax=' + filter_harga_max,
+            data: 'kode=' + filter_kode + '&nama=' + filter_nama + '&hargamin=' + filter_harga_min + '&hargamax=' + filter_harga_max + '&kategori=' + $('#filter-kategori').val(),
             success: function(results) {
                 var data = results.data
+
+                <?php echo "console.log(kategori);" ?>
+
 
                 $.each(data, function(index, item) {
                     array_temp = [];
